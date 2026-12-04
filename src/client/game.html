@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#1A1412" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231A1412' stroke='%23D4A359' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%23F2D294' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%2322C55E'/%3E%3C/svg%3E" />
+    <title>VAULT DIAL — Active Brass Vault</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body data-initial-view="game">
+    <div id="app" class="atelier-shell">
+      <section id="splash-view" class="splash-view is-hidden" aria-label="Vault Dial Daily Briefing">
+        <div class="splash-card">
+          <div class="rivet rivet-tl" aria-hidden="true"></div>
+          <div class="rivet rivet-tr" aria-hidden="true"></div>
+          <div class="rivet rivet-bl" aria-hidden="true"></div>
+          <div class="rivet rivet-br" aria-hidden="true"></div>
+          <div class="splash-meta-row">
+            <span class="meta-stamp" id="splash-vault-num">VAULT #---</span>
+            <span class="tier-pill" id="splash-tier">SWISS ATELIER</span>
+          </div>
+          <div class="splash-emblem" id="splash-emblem"></div>
+          <h1 class="brand-title">VAULT DIAL</h1>
+          <p class="brand-sub">Crack today’s 4-tumbler brass safe in 6 pulls.</p>
+          <div class="splash-plaque">
+            <div class="plaque-kicker">
+              <span class="plaque-dot" aria-hidden="true"></span>
+              <span>ENGRAVED BLUEPRINT PLAQUE</span>
+            </div>
+            <p class="splash-plaque-text" id="splash-plaque-text">Loading today’s vault blueprint…</p>
+          </div>
+          <div class="splash-telemetry" aria-label="Community Daily Statistics">
+            <div class="tele-box">
+              <span class="tele-val" id="splash-crack-rate">--%</span>
+              <span class="tele-lbl">Cracked</span>
+            </div>
+            <div class="tele-box">
+              <span class="tele-val" id="splash-played">--</span>
+              <span class="tele-lbl">Safecrackers</span>
+            </div>
+            <div class="tele-box">
+              <span class="tele-val" id="splash-avg">--</span>
+              <span class="tele-lbl">Avg Pulls</span>
+            </div>
+          </div>
+          <button id="splash-cta-btn" class="brass-cta splash-cta" type="button">
+            <span>Crack Today’s Vault</span>
+            <span class="cta-arrow" aria-hidden="true">→</span>
+          </button>
+          <div class="splash-pin-legend" aria-label="Pin Feedback Legend">
+            <span class="legend-chip"><i class="pin-dot pin-exact"></i> Exact Dial</span>
+            <span class="legend-chip"><i class="pin-dot pin-near"></i> Wrong Dial</span>
+            <span class="legend-chip"><i class="pin-dot pin-dead"></i> Not in Safe</span>
+          </div>
+        </div>
+      </section>
+
+      <main id="desk-view" class="desk-view" aria-label="Vault Dial Desk">
+        <header class="desk-topbar">
+          <div class="topbar-left">
+            <button id="back-splash-btn" class="brand-badge-btn" type="button" title="Daily Briefing">
+              <span class="badge-lock" aria-hidden="true">◉</span>
+              <span id="desk-title">VAULT #---</span>
+            </button>
+            <span class="tier-pill tier-pill-sm" id="desk-tier">ATELIER</span>
+            <button id="mode-switch-btn" class="mode-pill-btn is-hidden" type="button">
+              Practice
+            </button>
+          </div>
+          <div class="topbar-right">
+            <span class="hud-chip hud-timer" id="desk-timer" aria-label="Elapsed time">00:00</span>
+            <span class="hud-chip hud-streak" id="desk-streak" title="Daily Streak">🔥 0</span>
+            <button id="receipt-open-btn" class="icon-btn is-hidden" type="button" title="Vault Receipt & Leaderboard" aria-label="Open Vault Receipt">
+              🏆
+            </button>
+            <button id="mute-btn" class="icon-btn" type="button" title="Toggle Mechanical Sound" aria-label="Toggle Sound">
+              🔊
+            </button>
+            <button id="help-btn" class="icon-btn" type="button" title="How to Crack" aria-label="How to Play">
+              ?
+            </button>
+            <button id="expand-btn" class="icon-btn is-hidden" type="button" title="Expand Fullscreen" aria-label="Toggle Fullscreen">
+              ⤢
+            </button>
+          </div>
+        </header>
+
+        <section class="plaque-strip" aria-label="Blueprint Plaque Constraint">
+          <div class="plaque-strip-body">
+            <span class="plaque-label">PLAQUE</span>
+            <span class="plaque-rule" id="desk-plaque-rule">Loading blueprint…</span>
+          </div>
+          <span class="plaque-lamp" id="plaque-lamp" data-valid="true">✓ Met</span>
+        </section>
+
+        <section class="pressure-bar" aria-label="Vault Pressure and Par Meter">
+          <div class="pressure-bulbs" id="pressure-bulbs"></div>
+          <div class="par-legend">
+            <span class="par-tag par-master">Master ≤3</span>
+            <span class="par-tag par-clean">Clean 4–5</span>
+            <span class="par-tag par-heist">Heist 6</span>
+          </div>
+        </section>
+
+        <section class="ledger-panel" aria-label="Crack Attempts Ledger">
+          <div class="ledger-rows" id="ledger-rows"></div>
+        </section>
+
+        <div id="desk-result-bar" class="desk-result-bar is-hidden">
+          <span id="desk-result-text">Vault Unlocked!</span>
+          <div class="desk-result-actions">
+            <button id="desk-open-receipt" class="mini-brass-btn" type="button">Receipt &amp; Share</button>
+            <button id="desk-launch-practice" class="mini-ghost-btn" type="button">Practice Vault →</button>
+          </div>
+        </div>
+
+        <section class="tumbler-section" aria-label="Four Brass Combination Tumblers">
+          <div class="tumbler-deck" id="tumbler-deck"></div>
+          <div class="symbol-palette" id="symbol-palette" aria-label="Quick Symbol Stamp"></div>
+          <button id="crack-btn" class="brass-cta crack-cta" type="button">
+            PULL LEVER · CRACK (1 / 6)
+          </button>
+        </section>
+      </main>
+
+      <div id="receipt-modal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="receipt-title">
+        <div class="modal-sheet receipt-sheet">
+          <button id="receipt-close-btn" class="modal-close-x" type="button" aria-label="Close Receipt">✕</button>
+          <div class="receipt-hero" id="receipt-hero">
+            <div class="receipt-bolt-row" aria-hidden="true">
+              <span class="bolt-bar bolt-left"></span>
+              <span class="bolt-crest" id="receipt-crest">🔓</span>
+              <span class="bolt-bar bolt-right"></span>
+            </div>
+            <h2 class="receipt-title" id="receipt-title">VAULT #--- UNLOCKED</h2>
+            <span class="rating-medal" id="receipt-medal">MASTER SAFECRACKER</span>
+          </div>
+          <div class="secret-reveal-row" id="secret-reveal-row" aria-label="Vault Secret Combination"></div>
+          <div class="kpi-row">
+            <div class="kpi-card">
+              <span class="kpi-val" id="kpi-cracks">-/6</span>
+              <span class="kpi-lbl">Cracks</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-val" id="kpi-time">--s</span>
+              <span class="kpi-lbl">Time</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-val" id="kpi-streak">0d</span>
+              <span class="kpi-lbl">Streak</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-val" id="kpi-rank">#--</span>
+              <span class="kpi-lbl">Rank</span>
+            </div>
+          </div>
+          <div class="share-panel">
+            <pre class="share-preview" id="share-preview"></pre>
+            <div class="share-btn-row">
+              <button id="copy-share-btn" class="brass-cta share-action-btn" type="button">
+                📋 Copy Share Grid
+              </button>
+              <button id="post-comment-btn" class="velvet-btn share-action-btn" type="button">
+                💬 Post to Comments
+              </button>
+            </div>
+          </div>
+          <div class="community-tabs" role="tablist">
+            <button class="tab-btn is-active" data-tab="dist" type="button" role="tab" aria-selected="true">
+              Distribution
+            </button>
+            <button class="tab-btn" data-tab="lb" type="button" role="tab" aria-selected="false">
+              Leaderboard
+            </button>
+          </div>
+          <div class="community-grid">
+            <div class="community-pane is-active" id="pane-dist" data-pane="dist">
+              <div class="pane-head">
+                <h3>Distribution</h3>
+                <span class="pane-sub" id="dist-summary">--%</span>
+              </div>
+              <div class="dist-bars" id="dist-bars"></div>
+            </div>
+            <div class="community-pane" id="pane-lb" data-pane="lb">
+              <div class="pane-head">
+                <h3>Top Safecrackers</h3>
+                <span class="pane-sub" id="lb-summary">Fewest · Fastest</span>
+              </div>
+              <div class="lb-list" id="lb-list"></div>
+            </div>
+          </div>
+          <div class="receipt-footer">
+            <button id="modal-practice-btn" class="brass-cta modal-practice-btn" type="button">
+              🔓 Play Practice Vault (Endless)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="rules-modal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+        <div class="modal-sheet rules-sheet">
+          <button id="rules-close-btn" class="modal-close-x" type="button" aria-label="Close Guide">✕</button>
+          <h2 class="rules-title" id="rules-title">Safecracker’s Field Guide</h2>
+          <ol class="rules-list">
+            <li>
+              <strong>Spin 4 Brass Tumblers:</strong> Deduce today’s hidden 4-symbol vault combination in <strong>6 pulls</strong> or fewer. Symbols may repeat unless the Plaque says otherwise.
+            </li>
+            <li>
+              <strong>Read the Brass Plaque:</strong> Every UTC day adds one engraved blueprint rule. Watch the live <em>✓ Met</em> lamp before pulling the lever.
+            </li>
+            <li>
+              <strong>Decode the Lock-Pins:</strong> Feedback pins show counts only (never slot positions):
+              <div class="rules-pins">
+                <span><i class="pin-dot pin-exact"></i> <strong>Exact</strong> — right symbol &amp; right dial</span>
+                <span><i class="pin-dot pin-near"></i> <strong>Near</strong> — right symbol, wrong dial</span>
+                <span><i class="pin-dot pin-dead"></i> <strong>Dead</strong> — symbol not in remaining dials</span>
+              </div>
+            </li>
+          </ol>
+          <p class="rules-keys">
+            <strong>Keyboard:</strong> <code>1–4</code> select dial · <code>↑ / ↓</code> spin · <code>A–F</code> stamp symbol · <code>Enter</code> pull lever.
+          </p>
+          <button id="rules-ok-btn" class="brass-cta" type="button">Back to the Vault</button>
+        </div>
+      </div>
+
+      <div id="vault-toast" class="vault-toast" role="status" aria-live="polite"></div>
+    </div>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

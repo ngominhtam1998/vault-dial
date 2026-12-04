@@ -1,0 +1,30 @@
+{
+  "name": "vault-dial",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "VAULT DIAL — Daily 4-Tumbler Brass Safe-Cracking Deduction Game built natively for Reddit Devvit Web",
+  "license": "MIT",
+  "scripts": {
+    "dev:client": "vite --config vite.client.config.ts --port 5174",
+    "dev:local": "node scripts/dev-local.ts",
+    "build:client": "vite build --config vite.client.config.ts",
+    "build:server": "vite build --config vite.server.config.ts",
+    "typecheck": "tsc -p tsconfig.client.json --noEmit && tsc -p tsconfig.server.json --noEmit",
+    "build": "npm run typecheck && npm run build:client && npm run build:server",
+    "test": "node --test tests/vault.test.ts tests/server.test.ts",
+    "deploy": "npm run build && npx devvit upload",
+    "playtest": "npx devvit playtest"
+  },
+  "dependencies": {
+    "@devvit/web": "0.15.6",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.15.0",
+    "devvit": "0.15.6",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  }
+}
