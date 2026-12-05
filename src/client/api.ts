@@ -315,30 +315,43 @@ class StandaloneVaultClient {
 
 const standaloneClient = new StandaloneVaultClient();
 
-export const isStandaloneMode = shouldUseStandaloneMode();
+let useStandalone = shouldUseStandaloneMode();
+
+export const isStandaloneMode = useStandalone;
 
 export async function fetchVaultState(): Promise<VaultStateResponse> {
-  if (isStandaloneMode) {
+  if (useStandalone) {
     return standaloneClient.fetchState();
   }
-  const res = await fetch('/api/state', { credentials: 'same-origin' });
-  if (!res.ok) {
-    throw new Error(`State request failed (${res.status})`);
+  try {
+    const res = await fetch('/api/state', { credentials: 'same-origin' });
+    if (!res.ok) {
+      throw new Error(`State request failed (${res.status})`);
+    }
+    return (await res.json()) as VaultStateResponse;
+  } catch {
+    useStandalone = true;
+    return standaloneClient.fetchState();
   }
-  return (await res.json()) as VaultStateResponse;
 }
 
 export async function notifyVaultStart(dayKey: string): Promise<void> {
-  if (isStandaloneMode) {
+  if (useStandalone) {
     await standaloneClient.startTimer(dayKey);
     return;
   }
-  await fetch('/api/start', {
-    method: 'POST',
-    credentials: 'same-origin',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ dayKey }),
-  });
+  try {
+    const res = await fetch('/api/start', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dayKey }),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  } catch {
+    useStandalone = true;
+    await standaloneClient.startTimer(dayKey);
+  }
 }
 
 export async function submitDailyCrack(
@@ -346,27 +359,38 @@ export async function submitDailyCrack(
   guess: Combo,
   clientElapsedMs: number
 ): Promise<CrackResponse> {
-  if (isStandaloneMode) {
+  if (useStandalone) {
     return standaloneClient.submitCrack(dayKey, guess, clientElapsedMs);
   }
-  const res = await fetch('/api/crack', {
-    method: 'POST',
-    credentials: 'same-origin',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ dayKey, guess, clientElapsedMs }),
-  });
-  return (await res.json()) as CrackResponse;
+  try {
+    const res = await fetch('/api/crack', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dayKey, guess, clientElapsedMs }),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return (await res.json()) as CrackResponse;
+  } catch {
+    useStandalone = true;
+    return standaloneClient.submitCrack(dayKey, guess, clientElapsedMs);
+  }
 }
 
 export async function postDailyScoreComment(dayKey: string): Promise<ShareCommentResponse> {
-  if (isStandaloneMode) {
+  if (useStandalone) {
     return standaloneClient.postScoreComment(dayKey);
   }
-  const res = await fetch('/api/share-comment', {
-    method: 'POST',
-    credentials: 'same-origin',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ dayKey }),
-  });
-  return (await res.json()) as ShareCommentResponse;
+  try {
+    const res = await fetch('/api/share-comment', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dayKey }),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return (await res.json()) as ShareCommentResponse;
+  } catch {
+    return standaloneClient.postScoreComment(dayKey);
+  }
 }
