@@ -1,6 +1,6 @@
 {
   "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
-  "name": "vault-dial",
+  "name": "vault-dial-daily",
   "post": {
     "dir": "dist/client",
     "entrypoints": {
